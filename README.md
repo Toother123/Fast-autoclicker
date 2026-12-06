@@ -2,7 +2,6 @@
 
 Bog standard auto clicker allowing you to add key binds from keyboard to mouse clicks.
 
-Made by Toothbrush.
 
 ## Features
 
