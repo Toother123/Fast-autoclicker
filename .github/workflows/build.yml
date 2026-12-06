@@ -11,8 +11,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pyinstaller
-      - run: pyinstaller --onefile --noconsole --name FastClicker main.py
+      - run: pyinstaller --onedir --noconsole --name FastClicker main.py
       - uses: actions/upload-artifact@v4
         with:
           name: FastClicker
-          path: dist/FastClicker.exe
+          path: dist/FastClicker
