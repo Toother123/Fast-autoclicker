@@ -51,7 +51,12 @@ def send_clicks(n, button):
     user32.SendInput(2 * n, arr, ctypes.sizeof(INPUT))
 
 
+MOUSE_NAMES = {0x04: "Middle Mouse", 0x05: "Mouse 4 (Side)", 0x06: "Mouse 5 (Side)"}
+
+
 def key_name(vk):
+    if vk in MOUSE_NAMES:
+        return MOUSE_NAMES[vk]
     scan = user32.MapVirtualKeyW(vk, 0)
     buf = ctypes.create_unicode_buffer(64)
     if scan and user32.GetKeyNameTextW(scan << 16, buf, 64):
@@ -129,7 +134,7 @@ class App:
     def refresh(self):
         if self.listening:
             self.bind_btn.config(text="Press a key...")
-            self.hint.config(text="Press any key (Esc to cancel)")
+            self.hint.config(text="Press a key or mouse button (Esc to cancel)")
         else:
             self.bind_btn.config(text=key_name(self.vk))
             verb = "start/stop" if self.mode == "Toggle" else "click while held"
@@ -140,8 +145,9 @@ class App:
             self.root.after(100, self.refresh)
 
     def capture_key(self):
-        # Skip mouse buttons (VK 1-6); scan real keys.
-        for vk in range(0x08, 0xFF):
+        # Start at VK 4: skips left/right click (the clicker's own output)
+        # but allows middle mouse and the two side buttons.
+        for vk in range(0x04, 0xFF):
             if is_down(vk):
                 if vk != VK_ESCAPE:
                     self.vk = vk
