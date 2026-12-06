@@ -2,10 +2,11 @@
 
 Bog standard auto clicker allowing you to add key binds from keyboard to mouse clicks.
 
+Made by Toothbrush.
 
 ## Features
 
-- Adjustable clicks per second (1 to 1000)
+- Adjustable clicks per second (1 to 50,000, type an exact number or use the slider)
 - Left or right click
 - Bind any keyboard key, middle mouse or side mouse buttons to start/stop
 - Toggle mode (press to start, press again to stop) or Hold mode (clicks while held)
