@@ -16,7 +16,8 @@ ULONG_PTR = ctypes.c_size_t
 INPUT_MOUSE = 0
 FLAGS = {"Left": (0x0002, 0x0004), "Right": (0x0008, 0x0010)}
 VK_ESCAPE = 0x1B
-MAX_BATCH = 100  # max click pairs sent per SendInput call
+MAX_CPS = 50000
+MAX_BATCH = 500  # max click pairs sent per SendInput call
 
 
 class MOUSEINPUT(ctypes.Structure):
@@ -85,12 +86,16 @@ class App:
         f.grid()
 
         ttk.Label(f, text="Clicks per second").grid(row=0, column=0, sticky="w")
-        self.slider = ttk.Scale(f, from_=1, to=1000, orient="horizontal", length=240,
+        self.slider = ttk.Scale(f, from_=1, to=MAX_CPS, orient="horizontal", length=240,
                                 command=self.on_slider)
         self.slider.set(self.cps)
         self.slider.grid(row=1, column=0, columnspan=2, pady=4)
-        self.cps_label = ttk.Label(f, text=str(self.cps))
-        self.cps_label.grid(row=0, column=1, sticky="e")
+        self.cps_var = tk.StringVar(value=str(self.cps))
+        self.spin = ttk.Spinbox(f, from_=1, to=MAX_CPS, width=7,
+                                textvariable=self.cps_var, command=self.on_spin)
+        self.spin.bind("<Return>", lambda e: self.on_spin())
+        self.spin.bind("<FocusOut>", lambda e: self.on_spin())
+        self.spin.grid(row=0, column=1, sticky="e")
 
         ttk.Label(f, text="Click button").grid(row=2, column=0, sticky="w", pady=(8, 0))
         b = ttk.Combobox(f, values=["Left", "Right"], state="readonly", width=8)
@@ -125,7 +130,17 @@ class App:
 
     def on_slider(self, v):
         self.cps = max(1, int(float(v)))
-        self.cps_label.config(text=str(self.cps))
+        self.cps_var.set(str(self.cps))
+
+    def on_spin(self):
+        try:
+            v = int(self.cps_var.get())
+        except ValueError:
+            v = self.cps
+        v = max(1, min(MAX_CPS, v))
+        self.cps = v
+        self.cps_var.set(str(v))
+        self.slider.set(v)
 
     def start_listening(self):
         self.active = False
